@@ -25,8 +25,13 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include "SDL.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
 
 // Player graphics (walking)
 extern SDL_Surface *player_gfx[3][36];

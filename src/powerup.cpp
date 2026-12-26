@@ -23,9 +23,14 @@
 */
 
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
+#include "sdl3_mixer_compat.h"
 #include "game.h"
 #include "powerup.h"
 #include "mymath.h"
@@ -116,16 +121,16 @@ void load_power_ups() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load power-up graphics!\n%s", IMG_GetError());
+			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 			error_msg("Unable to set color key to power-up sprite!\n%s", SDL_GetError());
 
 		gfx_pu_health[f] = SDL_DisplayFormat(tmp);
 		if(gfx_pu_health[f] == NULL)
 			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	// Bomb power-up
@@ -137,16 +142,16 @@ void load_power_ups() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load power-up graphics!\n%s", IMG_GetError());
+			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 			error_msg("Unable to set color key to power-up sprite!\n%s", SDL_GetError());
 
 		gfx_pu_bomb[f] = SDL_DisplayFormat(tmp);
 		if(gfx_pu_bomb[f] == NULL)
 			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	// Mine power-up
@@ -158,16 +163,16 @@ void load_power_ups() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load power-up graphics!\n%s", IMG_GetError());
+			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 			error_msg("Unable to set color key to power-up sprite!\n%s", SDL_GetError());
 
 		gfx_pu_mine[f] = SDL_DisplayFormat(tmp);
 		if(gfx_pu_mine[f] == NULL)
 			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	// Mushroom "power-up"
@@ -179,27 +184,27 @@ void load_power_ups() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load power-up graphics!\n%s", IMG_GetError());
+			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 			error_msg("Unable to set color key to power-up sprite!\n%s", SDL_GetError());
 
 		gfx_pu_mush[f] = SDL_DisplayFormat(tmp);
 		if(gfx_pu_mush[f] == NULL)
 			error_msg("Unable to load power-up graphics!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	// Power-up glow
 	SDL_Surface *tmp;
 	tmp = IMG_Load(DAT("glow.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load power-up glow!\n%s", IMG_GetError());
+		error_msg("Unable to load power-up glow!\n%s", SDL_GetError());
 	pu_glow = SDL_DisplayFormat(tmp);
 	if(pu_glow == NULL)
 		error_msg("Unable to load power-up glow!\n%s", SDL_GetError());
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 }
 
@@ -210,22 +215,22 @@ void unload_power_ups() {
 	int f=0;
 	for(f=0; f<6; f++)
 		if(gfx_pu_health[f])
-			SDL_FreeSurface(gfx_pu_health[f]);
+			SDL_DestroySurface(gfx_pu_health[f]);
 
 	for(f=0; f<18; f++)
 		if(gfx_pu_bomb[f])
-			SDL_FreeSurface(gfx_pu_bomb[f]);
+			SDL_DestroySurface(gfx_pu_bomb[f]);
 
 	for(f=0; f<19; f++)
 		if(gfx_pu_mine[f])
-			SDL_FreeSurface(gfx_pu_mine[f]);
+			SDL_DestroySurface(gfx_pu_mine[f]);
 
 	for(f=0; f<20; f++)
 		if(gfx_pu_mush[f])
-			SDL_FreeSurface(gfx_pu_mush[f]);
+			SDL_DestroySurface(gfx_pu_mush[f]);
 
 	if(pu_glow)
-		SDL_FreeSurface(pu_glow);
+		SDL_DestroySurface(pu_glow);
 }
 
 
@@ -294,7 +299,7 @@ void POWER_UP::draw(SDL_Surface *bmp) {
 	// Draw the glow
 	if(SDL_MUSTLOCK(bmp))
 		SDL_LockSurface(bmp);
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		add_blit(pu_glow, bmp, x-pu_glow->w/2, y-pu_glow->h/2, (0.5+SIN(glow_anim)*0.5)*255);
 	else
 		add_blit8(pu_glow, bmp, x-pu_glow->w/2, y-pu_glow->h/2, (0.5+SIN(glow_anim)*0.5)*255);

@@ -26,7 +26,7 @@
 #define POWER_UP_H
 
 #include "player.h"
-#include "SDL_mixer.h"
+#include "sdl3_mixer_compat.h"
 struct SDL_Surface;
 
 // Maximum number of power-ups

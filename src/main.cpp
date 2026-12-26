@@ -23,9 +23,14 @@
 */
 
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
+#include "sdl3_mixer_compat.h"
 #include "init.h"
 #include "critter.h"
 #include "mymath.h"
@@ -63,7 +68,7 @@ public:
 		length = _length;
 		value = 0;
 
-		SDL_FillRect(screen, NULL, 0);
+		SDL_FillSurfaceRect(screen, NULL, 0);
 		SDL_Flip(screen);
 	}
 
@@ -71,7 +76,7 @@ public:
 	void update(float val) {
 		value = val;
 		
-		SDL_FillRect(screen, NULL, 0);
+		SDL_FillSurfaceRect(screen, NULL, 0);
 
 		draw(screen, SCREEN_H-100);
 		font_write(screen, FONT_BOLD, SCREEN_W/2-font_length(FONT_BOLD, "Loading")/2, SCREEN_H-60, "Loading");
@@ -100,27 +105,27 @@ public:
 			
 		tmp = IMG_Load(DAT("progress1.dat"));
 		if(tmp == NULL)
-			error_msg("Unable to load progress bar!\n%s", IMG_GetError());
+			error_msg("Unable to load progress bar!\n%s", SDL_GetError());
 		progbar[0] = SDL_DisplayFormat(tmp);
 		if(progbar[0] == NULL)
-			error_msg("Unable to load progress bar!\n%s", IMG_GetError());
-		SDL_FreeSurface(tmp);
+			error_msg("Unable to load progress bar!\n%s", SDL_GetError());
+		SDL_DestroySurface(tmp);
 
 		tmp = IMG_Load(DAT("progress2.dat"));
 		if(tmp == NULL)
-			error_msg("Unable to load progress bar!\n%s", IMG_GetError());
+			error_msg("Unable to load progress bar!\n%s", SDL_GetError());
 		progbar[1] = SDL_DisplayFormat(tmp);
 		if(progbar[1] == NULL)
-			error_msg("Unable to load progress bar!\n%s", IMG_GetError());
-		SDL_FreeSurface(tmp);
+			error_msg("Unable to load progress bar!\n%s", SDL_GetError());
+		SDL_DestroySurface(tmp);
 	}
 
 	// Unload
 	void unload() {
 		if(progbar[0])
-			SDL_FreeSurface(progbar[0]);
+			SDL_DestroySurface(progbar[0]);
 		if(progbar[1])
-			SDL_FreeSurface(progbar[1]);
+			SDL_DestroySurface(progbar[1]);
 	}
 };
 
@@ -137,7 +142,7 @@ void load_sounds() {
 		char file[100] = "";
 		sprintf(file, "plhit%d.dat", f+1);
 
-		snd_hit[f] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT(file), "rb"),1);
+		snd_hit[f] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT(file), "rb"),1);
 		if(snd_hit[f] == NULL)
 			error_msg("Unable to load sounds!\n%s", Mix_GetError());
 	}
@@ -147,7 +152,7 @@ void load_sounds() {
 		char file[100] = "";
 		sprintf(file, "bulcol%d.dat", f+1);
 
-		snd_bullet[f] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT(file), "rb"),1);
+		snd_bullet[f] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT(file), "rb"),1);
 		if(snd_bullet[f] == NULL)
 			error_msg("Unable to load sounds!\n%s", Mix_GetError());
 	}
@@ -157,7 +162,7 @@ void load_sounds() {
 		char file[100] = "";
 		sprintf(file, "pldie%d.dat", f+1);
 
-		snd_die[f] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT(file), "rb"),1);
+		snd_die[f] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT(file), "rb"),1);
 		if(snd_die[f] == NULL)
 			error_msg("Unable to load sounds!\n%s", Mix_GetError());
 	}
@@ -167,7 +172,7 @@ void load_sounds() {
 		char file[100] = "";
 		sprintf(file, "critter_die%d.dat", f+1);
 
-		snd_cdie[f] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT(file), "rb"),1);
+		snd_cdie[f] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT(file), "rb"),1);
 		if(snd_cdie[f] == NULL)
 			error_msg("Unable to load sounds!\n%s", Mix_GetError());
 	}
@@ -177,45 +182,45 @@ void load_sounds() {
 		char file[100] = "";
 		sprintf(file, "exp%d.dat", f+1);
 
-		snd_explo[f] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT(file), "rb"),1);
+		snd_explo[f] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT(file), "rb"),1);
 		if(snd_explo[f] == NULL)
 			error_msg("Unable to load sounds!\n%s", Mix_GetError());
 	}
 
 	// Shooting sound
-	snd_shoot = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("shooting.dat"), "rb"),1);
+	snd_shoot = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("shooting.dat"), "rb"),1);
 	if(snd_shoot == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
-	snd_throw = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("throw.dat"), "rb"),1);
+	snd_throw = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("throw.dat"), "rb"),1);
 	if(snd_throw == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
 	// Glass break sound
-	snd_glass_break = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("glass_break.dat"), "rb"),1);
+	snd_glass_break = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("glass_break.dat"), "rb"),1);
 	if(snd_glass_break == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
 	// Power-up sound
-	snd_power_up = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("power_up.dat"), "rb"),1);
+	snd_power_up = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("power_up.dat"), "rb"),1);
 	if(snd_power_up == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
 	// Mushroom sound
-	snd_mushroom = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("mushroom.dat"), "rb"),1);
+	snd_mushroom = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("mushroom.dat"), "rb"),1);
 	if(snd_mushroom == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
 	// Menu sounds
-	snd_menu[0] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("menu1w.dat"), "rb"),1);
+	snd_menu[0] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("menu1w.dat"), "rb"),1);
 	if(snd_menu[0] == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
-	snd_menu[1] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("menu2w.dat"), "rb"),1);
+	snd_menu[1] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("menu2w.dat"), "rb"),1);
 	if(snd_menu[1] == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
-	snd_menu[2] = Mix_LoadWAV_RW(SDL_RWFromFile(DAT("keypress.dat"), "rb"),1);
+	snd_menu[2] = Mix_LoadWAV_RW(SDL_IOFromFile(DAT("keypress.dat"), "rb"),1);
 	if(snd_menu[2] == NULL)
 		error_msg("Unable to load sounds!\n%s", Mix_GetError());
 
@@ -347,15 +352,15 @@ int main(int argc, char *argv[]) {
 
 	// Free the surfaces created on game.c
 	if(pause_bmp)
-		SDL_FreeSurface(pause_bmp);
+		SDL_DestroySurface(pause_bmp);
 	if(cur_bground)
-		SDL_FreeSurface(cur_bground);
+		SDL_DestroySurface(cur_bground);
 	if(orig_bground)
-		SDL_FreeSurface(orig_bground);
+		SDL_DestroySurface(orig_bground);
 	if(col_map)
-		SDL_FreeSurface(col_map);
+		SDL_DestroySurface(col_map);
 	if(distort_tmp)
-		SDL_FreeSurface(distort_tmp);
+		SDL_DestroySurface(distort_tmp);
 
 
 	// Save the config

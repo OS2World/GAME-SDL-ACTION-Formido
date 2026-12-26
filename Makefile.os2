@@ -1,0 +1,29 @@
+# Makefile.os2 -- Formido for ArcaOS/OS2 with SDL3
+SHELL    = sh
+CC       = gcc
+CXX      = g++
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+INCS     = -Iinclude -Isrc -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include -I$(SDL3DIR)/addons/mixer/include
+DEFS     = -DDATA_DIR=\"./data\" -DHISCORE_DIR=\".\" -DCONFIG_DIR=\".\" -DDEFCONFIG_DIR=\".\"
+CFLAGS   = -O2 -Wall -fpermissive -Wno-write-strings -mstackrealign $(INCS) $(DEFS)
+LDFLAGS  = -Zomf -Zhigh-mem -Zmap
+LIBS     = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a -lm
+
+OBJS = $(patsubst %.cpp,%.obj,$(filter-out src/sdl%,$(wildcard src/*.cpp))) src/sdl12_compat.obj src/sdl3_mixer_compat.obj
+
+all: formido.exe dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll .
+
+formido.exe: $(OBJS) formido.def
+	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) formido.def
+
+%.obj: %.cpp
+	$(CXX) $(CFLAGS) -c -o $@ $<
+
+%.obj: %.c
+	$(CC) -O2 -Wall -mstackrealign $(INCS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) formido.exe formido.map

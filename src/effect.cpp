@@ -26,8 +26,13 @@
 
 
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
 #include "mymath.h"
 #include "timer.h"
 #include "game.h"
@@ -66,7 +71,7 @@ void break_screen() {
 
 	// Grab the screen
 	SDL_Surface *bmp;
-	bmp = SDL_CreateRGBSurface(SDL_HWSURFACE, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, 0);
+	bmp = SDL_CreateSurface(SCREEN_W, SCREEN_H, screen->format);
 	if(bmp == NULL)
 		// Yeah, not that I wanted to display the effect...
 		return;
@@ -132,7 +137,7 @@ void break_screen() {
 		// Draw
 
 		// Clear the screen
-		SDL_FillRect(screen, NULL, 0); //SDL_MapRGB(screen->format, 0,0,0));
+		SDL_FillSurfaceRect(screen, NULL, 0); //SDL_MapSurfaceRGB(screen, 0,0,0));
 
 		// Draw the glass pieces
 		for(y=0; y<QUADS_Y; y++) {
@@ -160,7 +165,7 @@ void break_screen() {
 		SDL_Flip(screen);
 	}
 
-	SDL_FreeSurface(bmp);
+	SDL_DestroySurface(bmp);
 }
 
 
@@ -190,7 +195,7 @@ void wipe_screen() {
 
 	// Grab the screen
 	SDL_Surface *bmp;
-	bmp = SDL_CreateRGBSurface(SDL_HWSURFACE, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, 0);
+	bmp = SDL_CreateSurface(SCREEN_W, SCREEN_H, screen->format);
 	if(bmp == NULL)
 		// Yeah, not that I wanted to display the effect...
 		return;
@@ -232,7 +237,7 @@ void wipe_screen() {
 		// Draw
 
 		// Clear the screen
-		SDL_FillRect(screen, NULL, 0); //SDL_MapRGB(screen->format, 0,0,0));
+		SDL_FillSurfaceRect(screen, NULL, 0); //SDL_MapSurfaceRGB(screen, 0,0,0));
 
 		// Draw the lines
 		for(y=0; y<SCREEN_H; y++) {
@@ -260,10 +265,10 @@ void wipe_screen() {
 	}
 
 	// Clear the screen
-	SDL_FillRect(screen, NULL, 0); //SDL_MapRGB(screen->format, 0,0,0));
+	SDL_FillSurfaceRect(screen, NULL, 0); //SDL_MapSurfaceRGB(screen, 0,0,0));
 	SDL_Flip(screen);
 
-	SDL_FreeSurface(bmp);
+	SDL_DestroySurface(bmp);
 
 }
 

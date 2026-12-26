@@ -25,8 +25,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "SDL.h"
-#include "SDL_image.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
 #include "credits.h"
 #include "init.h"
 #include "font.h"
@@ -54,9 +59,9 @@ Uint32 mask_color;
 // Distort a surface
 void credits_distort(SDL_Surface *bmp) {
 
-	SDL_FillRect(credits_distort_tmp, NULL, mask_color);
+	SDL_FillSurfaceRect(credits_distort_tmp, NULL, mask_color);
 	SDL_BlitSurface(bmp, NULL, credits_distort_tmp, NULL);
-	SDL_FillRect(bmp, NULL, mask_color);
+	SDL_FillSurfaceRect(bmp, NULL, mask_color);
 
 	int dis_a = credits_dis_a_start;
 
@@ -80,9 +85,9 @@ void credits_distort(SDL_Surface *bmp) {
 		SDL_BlitSurface(credits_distort_tmp, &src, bmp, &dst);
 	}
 
-	SDL_FillRect(credits_distort_tmp, NULL, mask_color);
+	SDL_FillSurfaceRect(credits_distort_tmp, NULL, mask_color);
 	SDL_BlitSurface(bmp, NULL, credits_distort_tmp, NULL);
-	SDL_FillRect(bmp, NULL, mask_color);
+	SDL_FillSurfaceRect(bmp, NULL, mask_color);
 
 	for(int x=110; x<SCREEN_W-110; x++) {
 		int dis = credits_distort_table_x[dis_a];
@@ -113,47 +118,47 @@ void show_credits() {
 
 	// Initialize distortion stuff
 	SDL_Surface *tmp;
-	tmp = SDL_CreateRGBSurface(SDL_HWSURFACE, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, screen->format->Amask);
+	tmp = SDL_CreateSurface(SCREEN_W, SCREEN_H, screen->format);
 	if(!tmp)
 		error_msg("Unable to create distortion surface!\n");
 	credits_distort_tmp = SDL_DisplayFormat(tmp);
 	if(!credits_distort_tmp)
 		error_msg("Unable to create distortion surface!\n");
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 	for(int d=0; d<360; d++) {
 		credits_distort_table[d] = (int)((float)SIN(d) * 20);
 		credits_distort_table_x[d] = (int)((float)COS(d) * 10);
 	}
 
 	credits_dis_a_start = RAND(0,359);
-	mask_color = SDL_MapRGB(screen->format, 255, 0, 255);
+	mask_color = SDL_MapSurfaceRGB(screen, 255, 0, 255);
 
 	// Load the background
 	SDL_Surface *bg;
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		tmp = IMG_Load(DAT("credits.dat"));
 	else
 		tmp = IMG_Load(DAT("credits_8bit.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load background!\n%s", IMG_GetError());
+		error_msg("Unable to load background!\n%s", SDL_GetError());
 
 	// Convert the background to display format
 	bg = SDL_DisplayFormat(tmp);
 	if(bg == NULL)
-		error_msg("Unable to load credits background!\n%s", IMG_GetError());
+		error_msg("Unable to load credits background!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 	// Font surface
 	SDL_Surface *font_bmp;
-	tmp = SDL_CreateRGBSurface(SDL_HWSURFACE|SDL_SRCCOLORKEY, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, screen->format->Amask);
+	tmp = SDL_CreateRGBSurface(SDL_HWSURFACE|SDL_SRCCOLORKEY, SCREEN_W, SCREEN_H, SDL_BITSPERPIXEL(screen->format), SDL_GetPixelFormatDetails(screen->format)->Rmask, SDL_GetPixelFormatDetails(screen->format)->Gmask, SDL_GetPixelFormatDetails(screen->format)->Bmask, SDL_GetPixelFormatDetails(screen->format)->Amask);
 	if(!tmp)
 		error_msg("Unable to create credits font surface!\n");
 	font_bmp = SDL_DisplayFormat(tmp);
 	if(!font_bmp)
 		error_msg("Unable to create credits font surface!\n");
-	SDL_FreeSurface(tmp);
-	//SDL_SetColorKey(font_bmp, SDL_SRCCOLORKEY, mask_color);
+	SDL_DestroySurface(tmp);
+	//SDL12_SetColorKey(font_bmp, SDL_SRCCOLORKEY, mask_color);
 
 	// Initialize the credits
 	float pos = SCREEN_H+10;
@@ -181,8 +186,8 @@ void show_credits() {
 		SDL_Event event;
 		while(SDL_PollEvent(&event)) {
 			switch(event.type) {
-				case SDL_KEYDOWN:
-					if(event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_RETURN)
+				case SDL_EVENT_KEY_DOWN:
+					if(event.key.key == SDLK_ESCAPE || event.key.key == SDLK_RETURN)
 						looping = false;
 					break;
 			}
@@ -206,12 +211,12 @@ void show_credits() {
 		SDL_BlitSurface(bg, NULL, screen, NULL);
 
 		// Draw the messages
-		SDL_FillRect(font_bmp, NULL, mask_color);
+		SDL_FillSurfaceRect(font_bmp, NULL, mask_color);
 		draw_credits(font_bmp);
 		credits_distort(font_bmp);
-		SDL_SetColorKey(font_bmp, SDL_SRCCOLORKEY, mask_color);
+		SDL12_SetColorKey(font_bmp, SDL_SRCCOLORKEY, mask_color);
 		SDL_BlitSurface(font_bmp, NULL, screen, NULL);
-		SDL_SetColorKey(font_bmp, 0,0);
+		SDL12_SetColorKey(font_bmp, 0,0);
 
 		// Flip to screen
 		SDL_Flip(screen);
@@ -227,9 +232,9 @@ void show_credits() {
 		music = NULL;
 	}
 
-	SDL_FreeSurface(bg);
-	SDL_FreeSurface(font_bmp);
-	SDL_FreeSurface(credits_distort_tmp);
+	SDL_DestroySurface(bg);
+	SDL_DestroySurface(font_bmp);
+	SDL_DestroySurface(credits_distort_tmp);
 }
 
 

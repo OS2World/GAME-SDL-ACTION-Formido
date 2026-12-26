@@ -23,7 +23,12 @@
 */
 
 #include <stdlib.h>
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 #include "particle.h"
 #include "game.h"
 #include "blend.h"
@@ -94,7 +99,7 @@ void PARTICLE::draw(SDL_Surface *bmp) {
 
 	int a = (int)(((float)life / (float)maxlife)*255.0f);
 
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		add_pixel(bmp, (int)x,(int)y, (Uint8)r, (Uint8)g, (Uint8)b, 255-a);
 	else
 		add_pixel8(bmp, (int)x,(int)y, (Uint8)r, (Uint8)g, (Uint8)b, 255-a);

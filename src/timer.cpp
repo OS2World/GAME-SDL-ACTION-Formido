@@ -23,25 +23,55 @@
 */
 
 #include <stdlib.h>
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 #include "timer.h"
 #include "init.h"
 
 
 // Timer
-int timer_count;
-SDL_TimerID timer;
+FrameCounter timer_count;
 
 
 // Is the game paused?
 bool game_paused;
 
 
-// Timer callback
-Uint32 timer_callback(Uint32 interval, void *param) {
-	if(!game_paused)
-		timer_count++;
-	return interval;
+static Uint64 frame_ns = SDL_NS_PER_SECOND / 60;
+static Uint64 next_frame;		// when the next frame not yet done was due
+
+
+FrameCounter::operator int() {
+	Uint64 now = SDL_GetTicksNS();
+
+	if(game_paused) {
+		next_frame = now + frame_ns;
+		SDL_Delay(1);
+		return 0;
+	}
+	if(now < next_frame) {
+		SDL_Delay(1);		// nothing to do yet: let others run
+		return 0;
+	}
+	// do not try to catch up more than a quarter of a second
+	if(now - next_frame > SDL_NS_PER_SECOND / 4)
+		next_frame = now - SDL_NS_PER_SECOND / 4;
+	return (int)((now - next_frame) / frame_ns) + 1;
+}
+
+
+FrameCounter &FrameCounter::operator=(int count) {
+	next_frame = SDL_GetTicksNS() + frame_ns - (Uint64)count * frame_ns;
+	return *this;
+}
+
+
+void FrameCounter::operator--(int) {
+	next_frame += frame_ns;
 }
 
 
@@ -49,19 +79,12 @@ Uint32 timer_callback(Uint32 interval, void *param) {
 // Start a timer
 void start_timer(int fps) {
 
-	// Add a timer to run at 'fps' frames per second
+	frame_ns = SDL_NS_PER_SECOND / fps;
 	timer_count = 0;
 	game_paused = false;
-	timer = SDL_AddTimer((1000/fps), timer_callback, 0);
-	if(timer == NULL)
-		error_msg("Error setting timer!\n%s", SDL_GetError());
-
 }
 
 
 // Destroy a timer
 void kill_timer() {
-
-	SDL_RemoveTimer(timer);
 }
-

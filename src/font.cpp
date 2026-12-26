@@ -24,8 +24,13 @@
 
 #include <string.h>
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_image.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
 #include "init.h"
 #include "font.h"
 
@@ -68,7 +73,7 @@ int font_length(int font, char *str) {
 void load_fonts() {
 
 	// Choose the color key
-	Uint32 color_key = SDL_MapRGB(screen->format, 255,0,255);
+	Uint32 color_key = SDL_MapSurfaceRGB(screen, 255,0,255);
 
 	for(int i=0; i<FONTS; i++) {
 
@@ -79,26 +84,24 @@ void load_fonts() {
 		sprintf(file, "font%d.dat", i+1);
 		tmp2 = IMG_Load(DAT(file));
 		if(tmp2 == NULL)
-			error_msg("Unable to load fonts!\n%s", IMG_GetError());
+			error_msg("Unable to load fonts!\n%s", SDL_GetError());
 
 		// Convert it to display format
 		tmp = SDL_DisplayFormat(tmp2);
 		if(tmp == NULL)
-			error_msg("Unable to load fonts!\n%s", IMG_GetError());
+			error_msg("Unable to load fonts!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp2);
+		SDL_DestroySurface(tmp2);
 
 		int x = 0, y = 0;
 		for(int f=0; f<128; f++) {
 			// Create surface and set the color keying
-			fnt_char[i][f] = SDL_CreateRGBSurface(SDL_HWSURFACE, font_size[i],font_size[i],
-				screen->format->BitsPerPixel,
-				screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, 0);
+			fnt_char[i][f] = SDL_CreateSurface(font_size[i], font_size[i], screen->format);
 			
 			if(fnt_char[i][f] == NULL)
 				error_msg("Unable to create font surfaces!\n%s", SDL_GetError());
 			
-			if(SDL_SetColorKey(fnt_char[i][f], SDL_SRCCOLORKEY|SDL_RLEACCEL, color_key))
+			if(SDL12_SetColorKey(fnt_char[i][f], SDL_SRCCOLORKEY|SDL_RLEACCEL, color_key))
 				error_msg("Unable to set font color keys!\n%s", SDL_GetError());
 
 			// Grab the font from tmp
@@ -116,7 +119,7 @@ void load_fonts() {
 			}
 		}
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 }
@@ -128,6 +131,6 @@ void unload_fonts() {
 	for(int i=0; i<FONTS; i++)
 		for(int f=0; f<128; f++)
 			if(fnt_char[i][f])
-				SDL_FreeSurface(fnt_char[i][f]);
+				SDL_DestroySurface(fnt_char[i][f]);
 }
 

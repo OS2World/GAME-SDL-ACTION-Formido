@@ -26,9 +26,14 @@
 #include <stdlib.h>
 #include <stdarg.h>
 
-#include "SDL.h"
-#include "SDL_mixer.h"
-#include "SDL_image.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
+#include <SDL3_image/SDL_image.h>
 #ifdef WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -85,11 +90,11 @@ void init_sdl() {
 
 	// Initialize SDL with video and audio support
 	if(config.sound) {
-		if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_TIMER) < 0)
+		if (!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO))
 			error_msg("Unable to init SDL: %s", SDL_GetError());
 	}
 	else {
-		if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_TIMER) < 0)
+		if (!SDL_Init(SDL_INIT_VIDEO))
 			error_msg("Unable to init SDL: %s", SDL_GetError());
 	}
 
@@ -99,12 +104,12 @@ void init_sdl() {
 	// SDL_WM_SetIcon(IMG_Load(DAT("icon.dat")), NULL);  // Useless, with Mac OS X
 
 	// Hide the mouse cursor
-	SDL_ShowCursor(0);
+	SDL_HideCursor();
 
 	// Pass all keyboard input directly to window
 	// (patch by Tim O'Brien)
 #ifndef WIN32
-	SDL_WM_GrabInput(SDL_GRAB_ON);
+
 #endif
 
 	// Set window caption
@@ -115,10 +120,10 @@ void init_sdl() {
 		// A guy named Paul suggested using 512 instead of 4096,
 		// which was causing sound lag on Linux. It works now, thanks.
 #ifndef WIN32
-		if(Mix_OpenAudio(config.sound_freq, AUDIO_S16, 2, 512))
+		if(Mix_OpenAudio(config.sound_freq, SDL_AUDIO_S16LE, 2, 512))
 			error_msg("Unable to open audio!\n%s", Mix_GetError());
 #else
-		if(Mix_OpenAudio(config.sound_freq, AUDIO_S16, 2, 4096))
+		if(Mix_OpenAudio(config.sound_freq, SDL_AUDIO_S16LE, 2, 4096))
 			error_msg("Unable to open audio!\n%s", Mix_GetError());
 #endif
 		Mix_VolumeMusic(config.music_vol);
@@ -130,13 +135,13 @@ void init_sdl() {
 		error_msg("Unable to set video mode 640x480 %dbpp!\n%s", config.vid_color_depth, SDL_GetError());
 
 	// Load the palette if we're in 8-bit mode
-	if(screen->format->palette) {
+	if(SDL_GetSurfacePalette(screen)) {
 		SDL_Surface *pal = IMG_Load(DAT("palette.dat"));
 		if(pal == NULL)
-			error_msg("Unable to load palette!\n%s", IMG_GetError());
+			error_msg("Unable to load palette!\n%s", SDL_GetError());
 
-		SDL_SetColors(screen, pal->format->palette->colors, 0, pal->format->palette->ncolors);
-		SDL_FreeSurface(pal);
+		SDL_SetColors(screen, SDL_GetSurfacePalette(pal)->colors, 0, SDL_GetSurfacePalette(pal)->ncolors);
+		SDL_DestroySurface(pal);
 	}
 
 }

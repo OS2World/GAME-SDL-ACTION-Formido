@@ -28,9 +28,14 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include "SDL.h"
-#include "SDL_mixer.h"
-#include "SDL_image.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
+#include <SDL3_image/SDL_image.h>
 #include "bomb.h"
 #include "game.h"
 #include "init.h"
@@ -166,59 +171,59 @@ void load_bombs() {
 	sprintf(file, "bomb.dat");
 	tmp = IMG_Load(DAT(file));
 	if(tmp == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to bomb sprite!\n%s", SDL_GetError());
 
 	gfx_bomb = SDL_DisplayFormat(tmp);
 	if(gfx_bomb == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 	// Mine sprite
 	sprintf(file, "mine.dat");
 	tmp = IMG_Load(DAT(file));
 	if(tmp == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to bomb sprite!\n%s", SDL_GetError());
 
 	gfx_mine[0] = SDL_DisplayFormat(tmp);
 	if(gfx_mine[0] == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 	// Disabled mine sprite
 	sprintf(file, "minedis.dat");
 	tmp = IMG_Load(DAT(file));
 	if(tmp == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to bomb sprite!\n%s", SDL_GetError());
 
 	gfx_mine[1] = SDL_DisplayFormat(tmp);
 	if(gfx_mine[1] == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 
 	// Burn mark
 	sprintf(file, "burn.dat");
 	tmp = IMG_Load(DAT(file));
 	if(tmp == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
 	gfx_burn = SDL_DisplayFormatAlpha(tmp);
 	if(gfx_burn == NULL)
-		error_msg("Unable to load bomb graphics!\n%s", IMG_GetError());
+		error_msg("Unable to load bomb graphics!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 }
 
@@ -227,15 +232,15 @@ void load_bombs() {
 void unload_bombs() {
 
 	if(gfx_bomb)
-		SDL_FreeSurface(gfx_bomb);
+		SDL_DestroySurface(gfx_bomb);
 
 	if(gfx_mine[0])
-		SDL_FreeSurface(gfx_mine[0]);
+		SDL_DestroySurface(gfx_mine[0]);
 	if(gfx_mine[1])
-		SDL_FreeSurface(gfx_mine[1]);
+		SDL_DestroySurface(gfx_mine[1]);
 
 	if(gfx_burn)
-		SDL_FreeSurface(gfx_burn);
+		SDL_DestroySurface(gfx_burn);
 }
 
 

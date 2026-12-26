@@ -24,9 +24,14 @@
 
 #include <stdlib.h>
 #include <math.h>
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
+#include "sdl3_mixer_compat.h"
 #include "mymath.h"
 #include "init.h"
 #include "player.h"
@@ -91,16 +96,16 @@ void load_player_gfx() {
 			SDL_Surface *tmp;
 			tmp = IMG_Load(DAT(file));
 			if(tmp == NULL)
-				error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+				error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-			if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+			if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 				error_msg("Unable to set color key to player sprite!\n%s", SDL_GetError());
 
 			player_gfx[i][f] = SDL_DisplayFormat(tmp);
 			if(player_gfx[i][f] == NULL)
-				error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+				error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-			SDL_FreeSurface(tmp);
+			SDL_DestroySurface(tmp);
 		}
 	}
 
@@ -114,16 +119,16 @@ void load_player_gfx() {
 			SDL_Surface *tmp;
 			tmp = IMG_Load(DAT(file));
 			if(tmp == NULL)
-				error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+				error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-			if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+			if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 				error_msg("Unable to set color key to player sprite!\n%s", SDL_GetError());
 
 			player_gfxs[i][f] = SDL_DisplayFormat(tmp);
 			if(player_gfxs[i][f] == NULL)
-				error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+				error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-			SDL_FreeSurface(tmp);
+			SDL_DestroySurface(tmp);
 		}
 	}
 
@@ -136,77 +141,77 @@ void load_player_gfx() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-		if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 			error_msg("Unable to set color key to player sprite!\n%s", SDL_GetError());
 
 		player_dead[f] = SDL_DisplayFormat(tmp);
 		if(player_dead[f] == NULL)
-			error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	// Load gun flames
 	SDL_Surface *tmp;
 	tmp = IMG_Load(DAT("gunflame1.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load gun flame sprites!\n%s", IMG_GetError());
+		error_msg("Unable to load gun flame sprites!\n%s", SDL_GetError());
 	gunflame[0] = SDL_DisplayFormat(tmp);
 	if(gunflame[0] == NULL)
-		error_msg("Unable to load gun flame sprites!\n%s", IMG_GetError());
-	SDL_FreeSurface(tmp);
+		error_msg("Unable to load gun flame sprites!\n%s", SDL_GetError());
+	SDL_DestroySurface(tmp);
 
 	tmp = IMG_Load(DAT("gunflame2.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load gun flame sprites!\n%s", IMG_GetError());
+		error_msg("Unable to load gun flame sprites!\n%s", SDL_GetError());
 	gunflame[1] = SDL_DisplayFormat(tmp);
 	if(gunflame[1] == NULL)
-		error_msg("Unable to load gun flame sprites!\n%s", IMG_GetError());
-	SDL_FreeSurface(tmp);
+		error_msg("Unable to load gun flame sprites!\n%s", SDL_GetError());
+	SDL_DestroySurface(tmp);
 
 	// Energy bar
 	tmp = IMG_Load(DAT("energy_bar1.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load energy bar!\n%s", IMG_GetError());
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		error_msg("Unable to load energy bar!\n%s", SDL_GetError());
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to energy bar!\n%s", SDL_GetError());
 	energy_bar[0] = SDL_DisplayFormat(tmp);
 	if(energy_bar[0] == NULL)
-		error_msg("Unable to load energy bar!\n%s", IMG_GetError());
-	SDL_FreeSurface(tmp);
+		error_msg("Unable to load energy bar!\n%s", SDL_GetError());
+	SDL_DestroySurface(tmp);
 
 	tmp = IMG_Load(DAT("energy_bar2.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load energy bar!\n%s", IMG_GetError());
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		error_msg("Unable to load energy bar!\n%s", SDL_GetError());
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to energy bar!\n%s", SDL_GetError());
 	energy_bar[1] = SDL_DisplayFormat(tmp);
 	if(energy_bar[1] == NULL)
-		error_msg("Unable to load energy bar!\n%s", IMG_GetError());
-	SDL_FreeSurface(tmp);
+		error_msg("Unable to load energy bar!\n%s", SDL_GetError());
+	SDL_DestroySurface(tmp);
 
 	// Weapon bar
 	tmp = IMG_Load(DAT("wpn_bar1.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load weapon bar!\n%s", IMG_GetError());
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		error_msg("Unable to load weapon bar!\n%s", SDL_GetError());
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to weapon bar!\n%s", SDL_GetError());
 	weapon_bar[0] = SDL_DisplayFormat(tmp);
 	if(weapon_bar[0] == NULL)
-		error_msg("Unable to load weapon bar!\n%s", IMG_GetError());
-	SDL_FreeSurface(tmp);
+		error_msg("Unable to load weapon bar!\n%s", SDL_GetError());
+	SDL_DestroySurface(tmp);
 
 	tmp = IMG_Load(DAT("wpn_bar2.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load weapon bar!\n%s", IMG_GetError());
-	if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		error_msg("Unable to load weapon bar!\n%s", SDL_GetError());
+	if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 		error_msg("Unable to set color key to weapon bar!\n%s", SDL_GetError());
 	weapon_bar[1] = SDL_DisplayFormat(tmp);
 	if(weapon_bar[1] == NULL)
-		error_msg("Unable to load weapon bar!\n%s", IMG_GetError());
-	SDL_FreeSurface(tmp);
+		error_msg("Unable to load weapon bar!\n%s", SDL_GetError());
+	SDL_DestroySurface(tmp);
 
 	// Blood
 	for(i=0; i<3; i++) {
@@ -217,13 +222,13 @@ void load_player_gfx() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
 		pblood[i] = SDL_DisplayFormatAlpha(tmp);
 		if(pblood[i] == NULL)
-			error_msg("Unable to load player graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load player graphics from %s!\n%s", file, SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 }
 
@@ -235,34 +240,34 @@ void unload_player_gfx() {
 	for(i=0; i<3; i++)
 		for(f=0; f<36; f++)
 			if(player_gfx[i][f])
-				SDL_FreeSurface(player_gfx[i][f]);
+				SDL_DestroySurface(player_gfx[i][f]);
 
 	for(i=0; i<2; i++)
 		for(f=0; f<36; f++)
 			if(player_gfxs[i][f])
-				SDL_FreeSurface(player_gfxs[i][f]);
+				SDL_DestroySurface(player_gfxs[i][f]);
 
 	for(i=0; i<36; i++)
 		if(player_dead[i])
-			SDL_FreeSurface(player_dead[i]);
+			SDL_DestroySurface(player_dead[i]);
 
 	if(gunflame[0])
-		SDL_FreeSurface(gunflame[0]);
+		SDL_DestroySurface(gunflame[0]);
 	if(gunflame[1])
-		SDL_FreeSurface(gunflame[1]);
+		SDL_DestroySurface(gunflame[1]);
 	if(energy_bar[0])
-		SDL_FreeSurface(energy_bar[0]);
+		SDL_DestroySurface(energy_bar[0]);
 	if(energy_bar[1])
-		SDL_FreeSurface(energy_bar[1]);
+		SDL_DestroySurface(energy_bar[1]);
 	if(weapon_bar[0])
-		SDL_FreeSurface(weapon_bar[0]);
+		SDL_DestroySurface(weapon_bar[0]);
 	if(weapon_bar[1])
-		SDL_FreeSurface(weapon_bar[1]);
+		SDL_DestroySurface(weapon_bar[1]);
 
 
 	for(i=0; i<3; i++)
 		if(pblood[i])
-			SDL_FreeSurface(pblood[i]);
+			SDL_DestroySurface(pblood[i]);
 }
 
 
@@ -303,7 +308,7 @@ void PLAYER::draw(SDL_Surface *bmp) {
 	bool draw_gun_flame = false;
 
 	if(ok) {
-		if(!key[key_shoot]) {
+		if(!key[KEYIDX(key_shoot)]) {
 			// We're not shooting
 			switch((int)frame) {
 				case 0: f = 0; break;
@@ -346,7 +351,7 @@ void PLAYER::draw(SDL_Surface *bmp) {
 		float ix,iy;
 		move_xy(28, add_angle(angle, -40), &ix,&iy);
 
-		if(!screen->format->palette)
+		if(!SDL_GetSurfacePalette(screen))
 			add_blit(gunflame[RAND(0,1)], bmp, x+ix-14, y+iy-14);
 		else
 			add_blit8(gunflame[RAND(0,1)], bmp, x+ix-14, y+iy-14);
@@ -501,19 +506,19 @@ void PLAYER::move() {
 
 	// Check keypresses
 	// Turning
-	if(key[key_left])
+	if(key[KEYIDX(key_left)])
 		angle = add_angle(angle, -6);
-	else if(key[key_right])
+	else if(key[KEYIDX(key_right)])
 		angle = add_angle(angle, 6);
 	
 	// Walking forward/backward
-	if(key[key_up])
+	if(key[KEYIDX(key_up)])
 		move_xy(2, angle, &dirx, &diry);
-	else if(key[key_down])
+	else if(key[KEYIDX(key_down)])
 		move_xy(-1, angle, &dirx,&diry);
 
 	// Check for shooting
-	if(reload == 0 && key[key_shoot]) {
+	if(reload == 0 && key[KEYIDX(key_shoot)]) {
 		// Shoot
 		shoot();
 
@@ -538,7 +543,7 @@ void PLAYER::move() {
 		
 	}
 	// Stop the shooting sound
-	else if(!key[key_shoot]) {
+	else if(!key[KEYIDX(key_shoot)]) {
 		if(shoot_chan != -1 && config.sound) {
 			Mix_HaltChannel(shoot_chan);
 			shoot_chan = -1;
@@ -546,7 +551,7 @@ void PLAYER::move() {
 	}
 
 	// Invoke special weapon?
-	if(reload2 == 0 && special_weapon != 0 && key[key_special]) {
+	if(reload2 == 0 && special_weapon != 0 && key[KEYIDX(key_special)]) {
 		if(special_weapon == POWER_UP_BOMB) {
 			create_bomb(x,y, add_angle(angle, RANDF(-45,-35)));
 			reload2 = 10;
@@ -566,7 +571,7 @@ void PLAYER::move() {
 	}
 
 	// Advance the animation
-	if(key[key_up] || key[key_down] || key[key_left] || key[key_right]) {
+	if(key[KEYIDX(key_up)] || key[KEYIDX(key_down)] || key[KEYIDX(key_left)] || key[KEYIDX(key_right)]) {
 		frame += 0.3;
 		if((int)frame > 3)
 			frame = 0;

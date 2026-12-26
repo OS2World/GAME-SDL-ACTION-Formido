@@ -26,8 +26,15 @@
 #define TIMER_H
 
 
-// Timer
-extern int timer_count;
+// Frames that are due. SDL timers on OS/2 fire far less often than asked (a 16 ms
+// timer every 32 ms, every 100 ms while the game busy-loops), so the count is
+// worked out from the clock instead.
+struct FrameCounter {
+	operator int();					// frames still to do
+	FrameCounter &operator=(int count);
+	void operator--(int);
+};
+extern FrameCounter timer_count;
 
 // Is the game paused?
 extern bool game_paused;

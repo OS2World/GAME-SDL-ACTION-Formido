@@ -26,7 +26,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 #include "hof.h"
 #include "init.h"
 #include "font.h"
@@ -48,7 +53,7 @@ void HISCORE_LIST::input_name(int place) {
 	bool typed = false;
 
 	// Cursor color
-	Uint32 cursor_color = SDL_MapRGB(screen->format, 128, 255, 128);
+	Uint32 cursor_color = SDL_MapSurfaceRGB(screen, 128, 255, 128);
 	int cursor_blink = 0;
 
 	SDL_EnableKeyRepeat(SDL_DEFAULT_REPEAT_DELAY, SDL_DEFAULT_REPEAT_INTERVAL);
@@ -70,87 +75,87 @@ void HISCORE_LIST::input_name(int place) {
 
 			// Check input
 			typed = true;
-			if(key[SDLK_0])
+			if(key[KEYIDX(SDLK_0)])
 				str[pos] = '0';
-			else if(key[SDLK_1])
+			else if(key[KEYIDX(SDLK_1)])
 				str[pos] = '1';
-			else if(key[SDLK_2])
+			else if(key[KEYIDX(SDLK_2)])
 				str[pos] = '2';
-			else if(key[SDLK_3])
+			else if(key[KEYIDX(SDLK_3)])
 				str[pos] = '3';
-			else if(key[SDLK_4])
+			else if(key[KEYIDX(SDLK_4)])
 				str[pos] = '4';
-			else if(key[SDLK_5])
+			else if(key[KEYIDX(SDLK_5)])
 				str[pos] = '5';
-			else if(key[SDLK_6])
+			else if(key[KEYIDX(SDLK_6)])
 				str[pos] = '6';
-			else if(key[SDLK_7])
+			else if(key[KEYIDX(SDLK_7)])
 				str[pos] = '7';
-			else if(key[SDLK_8])
+			else if(key[KEYIDX(SDLK_8)])
 				str[pos] = '8';
-			else if(key[SDLK_9])
+			else if(key[KEYIDX(SDLK_9)])
 				str[pos] = '9';
-			else if(key[SDLK_a])
+			else if(key[KEYIDX(SDLK_A)])
 				str[pos] = 'A';
-			else if(key[SDLK_b])
+			else if(key[KEYIDX(SDLK_B)])
 				str[pos] = 'B';
-			else if(key[SDLK_c])
+			else if(key[KEYIDX(SDLK_C)])
 				str[pos] = 'C';
-			else if(key[SDLK_d])
+			else if(key[KEYIDX(SDLK_D)])
 				str[pos] = 'D';
-			else if(key[SDLK_e])
+			else if(key[KEYIDX(SDLK_E)])
 				str[pos] = 'E';
-			else if(key[SDLK_f])
+			else if(key[KEYIDX(SDLK_F)])
 				str[pos] = 'F';
-			else if(key[SDLK_g])
+			else if(key[KEYIDX(SDLK_G)])
 				str[pos] = 'G';
-			else if(key[SDLK_h])
+			else if(key[KEYIDX(SDLK_H)])
 				str[pos] = 'H';
-			else if(key[SDLK_i])
+			else if(key[KEYIDX(SDLK_I)])
 				str[pos] = 'I';
-			else if(key[SDLK_j])
+			else if(key[KEYIDX(SDLK_J)])
 				str[pos] = 'J';
-			else if(key[SDLK_k])
+			else if(key[KEYIDX(SDLK_K)])
 				str[pos] = 'K';
-			else if(key[SDLK_l])
+			else if(key[KEYIDX(SDLK_L)])
 				str[pos] = 'L';
-			else if(key[SDLK_m])
+			else if(key[KEYIDX(SDLK_M)])
 				str[pos] = 'M';
-			else if(key[SDLK_n])
+			else if(key[KEYIDX(SDLK_N)])
 				str[pos] = 'N';
-			else if(key[SDLK_o])
+			else if(key[KEYIDX(SDLK_O)])
 				str[pos] = 'O';
-			else if(key[SDLK_p])
+			else if(key[KEYIDX(SDLK_P)])
 				str[pos] = 'P';
-			else if(key[SDLK_q])
+			else if(key[KEYIDX(SDLK_Q)])
 				str[pos] = 'Q';
-			else if(key[SDLK_r])
+			else if(key[KEYIDX(SDLK_R)])
 				str[pos] = 'R';
-			else if(key[SDLK_s])
+			else if(key[KEYIDX(SDLK_S)])
 				str[pos] = 'S';
-			else if(key[SDLK_t])
+			else if(key[KEYIDX(SDLK_T)])
 				str[pos] = 'T';
-			else if(key[SDLK_u])
+			else if(key[KEYIDX(SDLK_U)])
 				str[pos] = 'U';
-			else if(key[SDLK_v])
+			else if(key[KEYIDX(SDLK_V)])
 				str[pos] = 'V';
-			else if(key[SDLK_w])
+			else if(key[KEYIDX(SDLK_W)])
 				str[pos] = 'W';
-			else if(key[SDLK_x])
+			else if(key[KEYIDX(SDLK_X)])
 				str[pos] = 'X';
-			else if(key[SDLK_y])
+			else if(key[KEYIDX(SDLK_Y)])
 				str[pos] = 'Y';
-			else if(key[SDLK_z])
+			else if(key[KEYIDX(SDLK_Z)])
 				str[pos] = 'Z';
-			else if(key[SDLK_COMMA])
+			else if(key[KEYIDX(SDLK_COMMA)])
 				str[pos] = ',';
-			else if(key[SDLK_PERIOD])
+			else if(key[KEYIDX(SDLK_PERIOD)])
 				str[pos] = '.';
-			else if(key[SDLK_KP_MINUS] || key[SDLK_MINUS])
+			else if(key[KEYIDX(SDLK_KP_MINUS)] || key[KEYIDX(SDLK_MINUS)])
 				str[pos] = '-';
-			else if(key[SDLK_SPACE])
+			else if(key[KEYIDX(SDLK_SPACE)])
 				str[pos] = ' ';
-			else if(key[SDLK_BACKSPACE]) {
+			else if(key[KEYIDX(SDLK_BACKSPACE)]) {
 				if(config.sound)
 					Mix_PlayChannel(-1, snd_menu[2], 0);
 				typed = false;
@@ -160,7 +165,7 @@ void HISCORE_LIST::input_name(int place) {
 					pos = 0;
 				str[pos] = '\0';
 			}
-			else if(key[SDLK_RETURN] && pos > 0 && str[0] != ' ') {
+			else if(key[KEYIDX(SDLK_RETURN)] && pos > 0 && str[0] != ' ') {
 				done = true;
 				typed = false;
 			}
@@ -198,7 +203,7 @@ void HISCORE_LIST::input_name(int place) {
 			r.y = 12 + place*20;
 			r.w = 8;
 			r.h = 15;
-			SDL_FillRect(screen, &r, cursor_color);
+			SDL_FillSurfaceRect(screen, &r, cursor_color);
 		}
 
 		// Flip to screen
@@ -229,12 +234,12 @@ void HISCORE_LIST::draw(SDL_Surface *bmp, int x, int y, int place) {
 			r.w = 286;
 			r.h = 19;
 			float a = (float)f/NUM_ENTRIES;
-			SDL_FillRect(bmp, &r, SDL_MapRGB(bmp->format, 0, (Uint8)(128-128*a), (Uint8)(70-50*a)));
+			SDL_FillSurfaceRect(bmp, &r, SDL_MapSurfaceRGB(bmp, 0, (Uint8)(128-128*a), (Uint8)(70-50*a)));
 			r.x = px;
 			r.y = py+19;
 			r.w = 286;
 			r.h = 1;
-			SDL_FillRect(bmp, &r, SDL_MapRGB(bmp->format, 0, 64, 0));
+			SDL_FillSurfaceRect(bmp, &r, SDL_MapSurfaceRGB(bmp, 0, 64, 0));
 		}
 		else {
 			// Hilight the background
@@ -245,13 +250,13 @@ void HISCORE_LIST::draw(SDL_Surface *bmp, int x, int y, int place) {
 				r.y = py;
 				r.w = 2;
 				r.h = 19;
-				SDL_FillRect(bmp, &r, SDL_MapRGB(bmp->format, RAND(0,70), (Uint8)(128-128*a)+RAND(0,70), (Uint8)(70-50*a)+RAND(0,70)));
+				SDL_FillSurfaceRect(bmp, &r, SDL_MapSurfaceRGB(bmp, RAND(0,70), (Uint8)(128-128*a)+RAND(0,70), (Uint8)(70-50*a)+RAND(0,70)));
 			}
 			r.x = px;
 			r.y = py+19;
 			r.w = 286;
 			r.h = 1;
-			SDL_FillRect(bmp, &r, SDL_MapRGB(bmp->format, 0, 64, 0));
+			SDL_FillSurfaceRect(bmp, &r, SDL_MapSurfaceRGB(bmp, 0, 64, 0));
 		}
 
 

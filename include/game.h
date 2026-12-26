@@ -25,11 +25,18 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "SDL.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include "sdl3_mixer_compat.h"
 
 // Array containing currently pressed keys
-extern Uint8 key[SDLK_LAST];
+#define KEYSLOTS 1024
+#define KEYIDX(k) ((int)(((k) & 0x1ff) | (((k) & SDLK_SCANCODE_MASK) ? 0x200 : 0)))
+extern Uint8 key[KEYSLOTS];
 
 // Current background surface
 struct SDL_Surface;

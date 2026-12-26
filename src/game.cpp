@@ -25,8 +25,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "SDL.h"
-#include "SDL_image.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
 #include "game.h"
 #include "critter.h"
 #include "mymath.h"
@@ -43,7 +48,7 @@
 
 
 // Array containing currently pressed keys
-Uint8 key[SDLK_LAST];
+Uint8 key[KEYSLOTS];
 
 // Current background surface
 SDL_Surface *cur_bground = NULL;
@@ -77,23 +82,23 @@ void load_bgrounds() {
 	// Load the background
 	SDL_Surface *tmp;
 	if(orig_bground == NULL) {
-		if(!screen->format->palette)
+		if(!SDL_GetSurfacePalette(screen))
 			tmp = IMG_Load(DAT("ground.dat"));
 		else
 			tmp = IMG_Load(DAT("ground_8bit.dat"));
 		if(tmp == NULL)
-			error_msg("Unable to load background!\n%s", IMG_GetError());
+			error_msg("Unable to load background!\n%s", SDL_GetError());
 
 		// Convert the background to display format
 		orig_bground = SDL_DisplayFormat(tmp);
 		if(orig_bground == NULL)
-			error_msg("Unable to load background!\n%s", IMG_GetError());
+			error_msg("Unable to load background!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	if(cur_bground == NULL) {
-		tmp = SDL_CreateRGBSurface(SDL_HWSURFACE, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, screen->format->Amask);
+		tmp = SDL_CreateSurface(SCREEN_W, SCREEN_H, screen->format);
 		if(!tmp)
 			error_msg("Unable to load background!\n%s", SDL_GetError());
 
@@ -101,7 +106,7 @@ void load_bgrounds() {
 		if(cur_bground == NULL)
 			error_msg("Unable to load background!\n%s", SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 	SDL_BlitSurface(orig_bground, NULL, cur_bground, NULL);
 
@@ -222,7 +227,7 @@ int dis_shake;
 void distort(SDL_Surface *bmp) {
 
 	SDL_BlitSurface(bmp, NULL, distort_tmp, NULL);
-	SDL_FillRect(bmp, NULL, 0);
+	SDL_FillSurfaceRect(bmp, NULL, 0);
 
 	int dis_a = dis_a_start;
 
@@ -251,7 +256,7 @@ void distort(SDL_Surface *bmp) {
 	}
 
 /*	SDL_BlitSurface(bmp, NULL, distort_tmp, NULL);
-	SDL_FillRect(bmp, NULL, 0);
+	SDL_FillSurfaceRect(bmp, NULL, 0);
 
 	for(int x=0; x<SCREEN_W; x++) {
 		int dis = distort_table[dis_a];//SIN(dis_a) * 10;
@@ -362,17 +367,17 @@ void draw(SDL_Surface *bmp) {
 bool handle_event(SDL_Event &event) {
 
 	switch(event.type) {
-		case SDL_QUIT:		// Quit
+		case SDL_EVENT_QUIT:		// Quit
 			return true;
 
-		case SDL_KEYDOWN:
+		case SDL_EVENT_KEY_DOWN:
 			// Update the 'key' array
-			key[event.key.keysym.sym] = 1;
+			key[KEYIDX(event.key.key)] = 1;
 			return false;
 
-		case SDL_KEYUP:
+		case SDL_EVENT_KEY_UP:
 			// Update the 'key' array
-			key[event.key.keysym.sym] = 0;
+			key[KEYIDX(event.key.key)] = 0;
 			return false;
 	}
 
@@ -411,13 +416,13 @@ void start_game() {
 	// Initialize distortion stuff
 	if(distort_tmp == NULL) {
 		SDL_Surface *tmp;
-		tmp = SDL_CreateRGBSurface(SDL_HWSURFACE, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, screen->format->Amask);
+		tmp = SDL_CreateSurface(SCREEN_W, SCREEN_H, screen->format);
 		if(!tmp)
 			error_msg("Unable to create distortion surface!\n");
 		distort_tmp = SDL_DisplayFormat(tmp);
 		if(!distort_tmp)
 			error_msg("Unable to create distortion surface!\n");
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 	for(int d=0; d<360; d++)
 		distort_table[d] = (int)((float)SIN(d) * 20);
@@ -446,15 +451,15 @@ void start_game() {
 	// Create the pause surface
 	if(pause_bmp == NULL) {
 		SDL_Surface *tmp;
-		tmp = SDL_CreateRGBSurface(SDL_SWSURFACE, SCREEN_W, SCREEN_H, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, screen->format->Amask);
+		tmp = SDL_CreateSurface(SCREEN_W, SCREEN_H, screen->format);
 		if(!tmp)
 			error_msg("Unable to create the pause surface!\n");
 		pause_bmp = SDL_DisplayFormat(tmp);
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 	if(!pause_bmp)
 		error_msg("Unable to create the pause surface!\n");
-	SDL_FillRect(pause_bmp, NULL, 0);
+	SDL_FillSurfaceRect(pause_bmp, NULL, 0);
 	SDL_SetAlpha(pause_bmp, SDL_RLEACCEL|SDL_SRCALPHA, 128);
 
 	// Load backgrounds
@@ -479,7 +484,7 @@ void start_game() {
 		}
 
 		// Pause key
-		if(key[SDLK_p]) {
+		if(key[KEYIDX(SDLK_P)]) {
 			if(pause_key_down == false) {
 				game_paused = !game_paused;
 				pause_key_down = true;
@@ -487,10 +492,7 @@ void start_game() {
 #ifndef WIN32
 				// While game is paused, let the WM get the input first
 				// (patch by Tim O'Brien) 
-				if(game_paused)
-					SDL_WM_GrabInput(SDL_GRAB_OFF);
-				else
-					SDL_WM_GrabInput(SDL_GRAB_ON);
+				/* SDL3 port: no input grab to release while paused */
 #endif
 
 				// Update the pause surface
@@ -515,12 +517,12 @@ void start_game() {
 			}
 
 			// Check keypresses
-			if(key[SDLK_ESCAPE]) {
+			if(key[KEYIDX(SDLK_ESCAPE)]) {
 				main_loop_done = true;
 			}
 
 			// Screenshot?
-			if(key[SDLK_F12]) {
+			if(key[KEYIDX(SDLK_F12)]) {
 				if(f12_down == false) {
 					f12_down = true;
 					take_screenshot();
@@ -619,11 +621,11 @@ void start_game() {
 	clear_critters();
 	clear_gibs();
 
-	/*SDL_FreeSurface(pause_bmp);
-	SDL_FreeSurface(cur_bground);
-	SDL_FreeSurface(orig_bground);
-	SDL_FreeSurface(col_map);
-	SDL_FreeSurface(distort_tmp);*/
+	/*SDL_DestroySurface(pause_bmp);
+	SDL_DestroySurface(cur_bground);
+	SDL_DestroySurface(orig_bground);
+	SDL_DestroySurface(col_map);
+	SDL_DestroySurface(distort_tmp);*/
 
 	// Hiscore stuff
 	HISCORE_LIST list;
@@ -643,7 +645,7 @@ inline Uint32 getpixel(SDL_Surface *bmp, int x, int y) {
 	if(x < 0 || y < 0 || x >= bmp->w || y >= bmp->h)
 		return 0;
 
-	int bpp = bmp->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(bmp->format);
 	Uint8 *p = (Uint8*)bmp->pixels + y * bmp->pitch + x*bpp;
 
 	switch(bpp) {
@@ -670,7 +672,7 @@ inline Uint32 getpixel(SDL_Surface *bmp, int x, int y) {
 // Put a pixel to a surface
 inline void putpixel(SDL_Surface *dst, int x, int y, Uint32 color) {
 
-	int bpp = dst->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(dst->format);
     Uint8 *p = (Uint8 *)dst->pixels + y * dst->pitch + x * bpp;
 
     switch(bpp) {
@@ -717,7 +719,7 @@ bool check_collision(int x, int y) {
 
 	// If color is white or blue, collision is true
 	Uint8 r,g,b;
-	SDL_GetRGB(color, col_map->format, &r,&g,&b);
+	SDL_GetRGB(color, SDL_GetPixelFormatDetails(col_map->format), SDL_GetSurfacePalette(col_map), &r,&g,&b);
 
 	if(r == 255  && g == 255 && b == 255)
 		return true;
@@ -741,7 +743,7 @@ bool check_bul_collision(int x, int y) {
 
 	// If color is white, collision is happened
 	Uint8 r,g,b;
-	SDL_GetRGB(color, col_map->format, &r,&g,&b);
+	SDL_GetRGB(color, SDL_GetPixelFormatDetails(col_map->format), SDL_GetSurfacePalette(col_map), &r,&g,&b);
 
 	if(r == 255 && g == 255 && b == 255)
 		return true;

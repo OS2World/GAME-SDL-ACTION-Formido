@@ -23,24 +23,41 @@
 */
 
 #include <stdio.h>
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
 #include "blend.h"
 #include "init.h"
 
 
+// the macros below get the surface's format value; keep the last looked-up details
+static inline const SDL_PixelFormatDetails *details_of(SDL_PixelFormat format)
+{
+	static SDL_PixelFormat last = SDL_PIXELFORMAT_UNKNOWN;
+	static const SDL_PixelFormatDetails *details = NULL;
+	if(format != last) {
+		details = SDL_GetPixelFormatDetails(format);
+		last = format;
+	}
+	return details;
+}
+
 // Color macros from SDL_blit.h
 #define RGB_FROM_PIXEL(pixel, fmt, r, g, b)				\
 {									\
-	r = (((pixel&fmt->Rmask)>>fmt->Rshift)<<fmt->Rloss); 		\
-	g = (((pixel&fmt->Gmask)>>fmt->Gshift)<<fmt->Gloss); 		\
-	b = (((pixel&fmt->Bmask)>>fmt->Bshift)<<fmt->Bloss); 		\
+	r = (((pixel&details_of(fmt)->Rmask)>>details_of(fmt)->Rshift)<<(8 - details_of(fmt)->Rbits)); 		\
+	g = (((pixel&details_of(fmt)->Gmask)>>details_of(fmt)->Gshift)<<(8 - details_of(fmt)->Gbits)); 		\
+	b = (((pixel&details_of(fmt)->Bmask)>>details_of(fmt)->Bshift)<<(8 - details_of(fmt)->Bbits)); 		\
 }
 
 #define PIXEL_FROM_RGB(pixel, fmt, r, g, b)				\
 {									\
-	pixel = ((r>>fmt->Rloss)<<fmt->Rshift)|				\
-		((g>>fmt->Gloss)<<fmt->Gshift)|				\
-		((b>>fmt->Bloss)<<fmt->Bshift);				\
+	pixel = ((r>>(8 - details_of(fmt)->Rbits))<<details_of(fmt)->Rshift)|				\
+		((g>>(8 - details_of(fmt)->Gbits))<<details_of(fmt)->Gshift)|				\
+		((b>>(8 - details_of(fmt)->Bbits))<<details_of(fmt)->Bshift);				\
 }
 
 
@@ -51,7 +68,7 @@
 // Y * screen->pitch table
 int y_table[SCREEN_H];
 
-// X * screen->format->BytesPerPixel table
+// X * SDL_BYTESPERPIXEL(screen->format) table
 int x_table[SCREEN_W];
 
 // Alpha tables
@@ -177,7 +194,7 @@ inline void put_pix(SDL_Surface *dst, Uint8 *p, int bpp, Uint32 color) {
 void init_blend() {
 
 	// Set the getpix/putpix pointers
-	switch(screen->format->BytesPerPixel) {
+	switch(SDL_BYTESPERPIXEL(screen->format)) {
 		case 2:
 			get_pix = get_pix16;
 			put_pix = put_pix16;
@@ -203,12 +220,12 @@ void init_blend() {
 	if(SDL_MUSTLOCK(screen))
 		SDL_UnlockSurface(screen);
 
-	// X * screen->format->BytesPerPixel table
+	// X * SDL_BYTESPERPIXEL(screen->format) table
 	for(f=0; f<SCREEN_W; f++)
-		x_table[f] = f * screen->format->BytesPerPixel;
+		x_table[f] = f * SDL_BYTESPERPIXEL(screen->format);
 
 	// High- / True-color tables
-	if(!screen->format->palette) {
+	if(!SDL_GetSurfacePalette(screen)) {
 		for(int c=0; c<256; c++) {
 			for(int a=0; a<33; a++) {
 				a_table[c][a] = (int)(c * ((float)a/32.0f));
@@ -228,24 +245,24 @@ void init_blend() {
 			// Compute the table and save it
 			int c1,c2;
 
-			for(c1=0; c1<screen->format->palette->ncolors; c1++) {
-				for(c2=0; c2<screen->format->palette->ncolors; c2++) {
+			for(c1=0; c1<SDL_GetSurfacePalette(screen)->ncolors; c1++) {
+				for(c2=0; c2<SDL_GetSurfacePalette(screen)->ncolors; c2++) {
 
 					for(int a=0; a<8; a++) {
 						int r,g,b;
 						float aa = (float)a/7.0f;
-						r = (int)(screen->format->palette->colors[c1].r * aa);
-						g = (int)(screen->format->palette->colors[c1].g * aa);
-						b = (int)(screen->format->palette->colors[c1].b * aa);
+						r = (int)(SDL_GetSurfacePalette(screen)->colors[c1].r * aa);
+						g = (int)(SDL_GetSurfacePalette(screen)->colors[c1].g * aa);
+						b = (int)(SDL_GetSurfacePalette(screen)->colors[c1].b * aa);
 
-						r += screen->format->palette->colors[c2].r;
-						g += screen->format->palette->colors[c2].g;
-						b += screen->format->palette->colors[c2].b;
+						r += SDL_GetSurfacePalette(screen)->colors[c2].r;
+						g += SDL_GetSurfacePalette(screen)->colors[c2].g;
+						b += SDL_GetSurfacePalette(screen)->colors[c2].b;
 						if(r > 255) r = 255;
 						if(g > 255) g = 255;
 						if(b > 255) b = 255;
 
-						a_table8[c1][c2][a] = SDL_MapRGB(screen->format, r,g,b);
+						a_table8[c1][c2][a] = SDL_MapSurfaceRGB(screen, r,g,b);
 					}
 				}
 			}
@@ -269,7 +286,7 @@ void init_blend() {
 void add_blit(SDL_Surface *src, SDL_Surface *dst, int x, int y) {
 
 	// Source color depth
-	int bpps = src->format->BytesPerPixel;
+	int bpps = SDL_BYTESPERPIXEL(src->format);
 
 	if(SDL_MUSTLOCK(src))
 		SDL_LockSurface(src);
@@ -348,7 +365,7 @@ void add_blit(SDL_Surface *src, SDL_Surface *dst, int x, int y) {
 void add_blit(SDL_Surface *src, SDL_Surface *dst, int x, int y, int alpha) {
 
 	// Source color depth
-	int bpps = src->format->BytesPerPixel;
+	int bpps = SDL_BYTESPERPIXEL(src->format);
 
 	// Adjust the alpha to 0-32 range
 	alpha = alpha >> 3;
@@ -479,7 +496,7 @@ void add_pixel(SDL_Surface *dst, int x, int y, Uint8 sr, Uint8 sg, Uint8 sb, int
 void add_blit8(SDL_Surface *src, SDL_Surface *dst, int x, int y) {
 
 	// Source color depth
-	int bpps = src->format->BytesPerPixel;
+	int bpps = SDL_BYTESPERPIXEL(src->format);
 
 	if(SDL_MUSTLOCK(src))
 		SDL_LockSurface(src);
@@ -543,7 +560,7 @@ void add_blit8(SDL_Surface *src, SDL_Surface *dst, int x, int y, int alpha) {
 
 
 	// Source color depth
-	int bpps = src->format->BytesPerPixel;
+	int bpps = SDL_BYTESPERPIXEL(src->format);
 
 	// Adjust the alpha to 0-7 range
 	alpha = alpha >> 5;
@@ -632,7 +649,7 @@ void add_pixel8(SDL_Surface *dst, int x, int y, Uint8 sr, Uint8 sg, Uint8 sb, in
 
 	// Add them together
 	Uint32 final_color;
-	final_color = a_table8[SDL_MapRGB(screen->format, sr,sg,sb)][dst_color][alpha];
+	final_color = a_table8[SDL_MapSurfaceRGB(screen, sr,sg,sb)][dst_color][alpha];
 
 	// Write the new pixel to destination
 	p = (Uint8 *)dst->pixels + y_table[y] + x_table[x];

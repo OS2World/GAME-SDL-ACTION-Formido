@@ -25,8 +25,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "SDL.h"
-#include "SDL_image.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
 #include "menu.h"
 #include "mymath.h"
 #include "timer.h"
@@ -67,51 +72,51 @@ void load_menus() {
 
 	// Load the backgrounds
 	SDL_Surface *tmp;
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		tmp = IMG_Load(DAT("menu.dat"));
 	else
 		tmp = IMG_Load(DAT("menu_8bit.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 	menu_bg[0] = SDL_DisplayFormat(tmp);
 	if(menu_bg[0] == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		tmp = IMG_Load(DAT("menu2.dat"));
 	else
 		tmp = IMG_Load(DAT("menu2_8bit.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 	menu_bg[1] = SDL_DisplayFormat(tmp);
 	if(menu_bg[1] == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		tmp = IMG_Load(DAT("menu3.dat"));
 	else
 		tmp = IMG_Load(DAT("menu3_8bit.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 	menu_bg[2] = SDL_DisplayFormat(tmp);
 	if(menu_bg[2] == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 
 	// Load the menu arrow
 	tmp = IMG_Load(DAT("menu_arrow.dat"));
 	if(tmp == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 	menu_arrow = SDL_DisplayFormat(tmp);
 	if(menu_arrow == NULL)
-		error_msg("Unable to load menus!\n%s", IMG_GetError());
+		error_msg("Unable to load menus!\n%s", SDL_GetError());
 
-	SDL_FreeSurface(tmp);
+	SDL_DestroySurface(tmp);
 }
 
 
@@ -119,14 +124,14 @@ void load_menus() {
 void unload_menus() {
 
 	if(menu_bg[0])
-		SDL_FreeSurface(menu_bg[0]);
+		SDL_DestroySurface(menu_bg[0]);
 	if(menu_bg[1])
-		SDL_FreeSurface(menu_bg[1]);
+		SDL_DestroySurface(menu_bg[1]);
 	if(menu_bg[2])
-		SDL_FreeSurface(menu_bg[2]);
+		SDL_DestroySurface(menu_bg[2]);
 
 	if(menu_arrow)
-		SDL_FreeSurface(menu_arrow);
+		SDL_DestroySurface(menu_arrow);
 }
 
 
@@ -189,31 +194,31 @@ int show_menu(int menu_id) {
 		SDL_Event event;
 		while(SDL_PollEvent(&event)) {
 			switch(event.type) {
-				case SDL_QUIT:		// Quit
+				case SDL_EVENT_QUIT:		// Quit
 					menu_loop = false;
 					action = MENU_EXIT;
 					break;
 
-				case SDL_KEYDOWN:
+				case SDL_EVENT_KEY_DOWN:
 					if(setting_key == false) {
 						// Update the 'key' array
-						key[event.key.keysym.sym] = 1;
+						key[KEYIDX(event.key.key)] = 1;
 					}
-					else if(setting_key == true && event.key.keysym.sym != SDLK_ESCAPE && event.key.keysym.sym != SDLK_F12 && event.key.keysym.sym != SDLK_p) {
+					else if(setting_key == true && event.key.key != SDLK_ESCAPE && event.key.key != SDLK_F12 && event.key.key != SDLK_P) {
 						// Set the key if it's not ESC or F12
-						(*key_to_set) = event.key.keysym.sym;
+						(*key_to_set) = event.key.key;
 						setting_key = false;
 					}
-					else if(setting_key == true && event.key.keysym.sym == SDLK_ESCAPE) {
+					else if(setting_key == true && event.key.key == SDLK_ESCAPE) {
 						// ESC pressed -> cancel the key setting
 						(*key_to_set) = prev_key;
 						setting_key = false;
 					}
 					break;
 
-				case SDL_KEYUP:
+				case SDL_EVENT_KEY_UP:
 					// Update the 'key' array
-					key[event.key.keysym.sym] = 0;
+					key[KEYIDX(event.key.key)] = 0;
 					break;
 			}
 		}
@@ -222,7 +227,7 @@ int show_menu(int menu_id) {
 
 			// Move arrow
 			if(menu_id != MENU_ID_HALL_OF_FAME) {
-				if(key[SDLK_UP]) {
+				if(key[KEYIDX(SDLK_UP)]) {
 					if(config.sound)
 						Mix_PlayChannel(-1, snd_menu[0], 0);
 
@@ -236,7 +241,7 @@ int show_menu(int menu_id) {
 							menu_item = MENU_ACCEPT;
 					}
 				}
-				if(key[SDLK_DOWN]) {
+				if(key[KEYIDX(SDLK_DOWN)]) {
 					if(config.sound)
 						Mix_PlayChannel(-1, snd_menu[0], 0);
 
@@ -252,7 +257,7 @@ int show_menu(int menu_id) {
 				}
 			}
 			
-			if(key[SDLK_ESCAPE]) {
+			if(key[KEYIDX(SDLK_ESCAPE)]) {
 				// In the main menu: exit, otherwise, return to main
 				if(menu_id == MENU_ID_MAIN) {
 					action = MENU_EXIT;
@@ -272,7 +277,7 @@ int show_menu(int menu_id) {
 			}
 
 			// Check for action
-			if((key[SDLK_RETURN] || key[SDLK_SPACE])) {
+			if((key[KEYIDX(SDLK_RETURN)] || key[KEYIDX(SDLK_SPACE)])) {
 				if(config.sound)
 					Mix_PlayChannel(-1, snd_menu[1], 0);
 				switch(menu_item) {
@@ -351,13 +356,13 @@ int show_menu(int menu_id) {
 
 			// Check for slider
 			if(menu_item == MENU_MUS_VOLUME) {
-				if(key[SDLK_LEFT]) {
+				if(key[KEYIDX(SDLK_LEFT)]) {
 					config.music_vol -= 5;
 					if(config.music_vol < 0)
 						config.music_vol = 0;
 					Mix_VolumeMusic(config.music_vol);
 				}
-				if(key[SDLK_RIGHT]) {
+				if(key[KEYIDX(SDLK_RIGHT)]) {
 					config.music_vol += 5;
 					if(config.music_vol > 128)
 						config.music_vol = 128;
@@ -396,7 +401,7 @@ int show_menu(int menu_id) {
 		if(menu_id != MENU_ID_HALL_OF_FAME) {
 			if(SDL_MUSTLOCK(screen))
 				SDL_LockSurface(screen);
-			if(!screen->format->palette)
+			if(!SDL_GetSurfacePalette(screen))
 				add_blit(menu_arrow, screen, ax, ay, (0.5+SIN(arrow_anim)*0.3)*255);
 			else
 				add_blit8(menu_arrow, screen, ax, ay, (0.5+SIN(arrow_anim)*0.3)*255);

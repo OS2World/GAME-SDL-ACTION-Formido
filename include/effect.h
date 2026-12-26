@@ -27,7 +27,7 @@
 
 // Various screen transitions
 
-#include "SDL_mixer.h"
+#include "sdl3_mixer_compat.h"
 
 // A "breaking glass" - effect, in the spirit
 // of a same kind of effect as in my older game, Steroids.

@@ -28,9 +28,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
+#include "sdl3_mixer_compat.h"
 #include "critter.h"
 #include "init.h"
 #include "mymath.h"
@@ -73,16 +78,16 @@ void load_critters() {
 			SDL_Surface *tmp;
 			tmp = IMG_Load(DAT(file));
 			if(tmp == NULL)
-				error_msg("Unable to load critter graphics from %s!\n%s", file, IMG_GetError());
+				error_msg("Unable to load critter graphics from %s!\n%s", file, SDL_GetError());
 
-			if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+			if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 				error_msg("Unable to set color key to critter sprite!\n%s", SDL_GetError());
 
 			critter_gfx[i][f] = SDL_DisplayFormat(tmp);
 			if(critter_gfx[i][f] == NULL)
-				error_msg("Unable to load critter graphics from %s!\n%s", file, IMG_GetError());
+				error_msg("Unable to load critter graphics from %s!\n%s", file, SDL_GetError());
 
-			SDL_FreeSurface(tmp);
+			SDL_DestroySurface(tmp);
 		}
 	}
 
@@ -95,16 +100,16 @@ void load_critters() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load critter graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load critter graphics from %s!\n%s", file, SDL_GetError());
 
-		if(SDL_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(tmp->format, 255,0,255)))
+		if(SDL12_SetColorKey(tmp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(tmp, 255,0,255)))
 			error_msg("Unable to set color key to critter sprite!\n%s", SDL_GetError());
 
 		cgibs[i] = SDL_DisplayFormat(tmp);
 		if(cgibs[i] == NULL)
-			error_msg("Unable to load critter graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load critter graphics from %s!\n%s", file, SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 	// Blood
@@ -116,13 +121,13 @@ void load_critters() {
 		SDL_Surface *tmp;
 		tmp = IMG_Load(DAT(file));
 		if(tmp == NULL)
-			error_msg("Unable to load critter graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load critter graphics from %s!\n%s", file, SDL_GetError());
 
 		cblood[i] = SDL_DisplayFormatAlpha(tmp);
 		if(cblood[i] == NULL)
-			error_msg("Unable to load critter graphics from %s!\n%s", file, IMG_GetError());
+			error_msg("Unable to load critter graphics from %s!\n%s", file, SDL_GetError());
 
-		SDL_FreeSurface(tmp);
+		SDL_DestroySurface(tmp);
 	}
 
 }
@@ -135,17 +140,17 @@ void unload_critters() {
 	for(i=0; i<3; i++) {
 		for(int f=0; f<35; f++) {
 			if(critter_gfx[i][f])
-				SDL_FreeSurface(critter_gfx[i][f]);
+				SDL_DestroySurface(critter_gfx[i][f]);
 		}
 	}
 
 	for(i=0; i<15; i++)
 		if(cgibs[i])
-			SDL_FreeSurface(cgibs[i]);
+			SDL_DestroySurface(cgibs[i]);
 
 	for(i=0; i<3; i++)
 		if(cblood[i])
-			SDL_FreeSurface(cblood[i]);
+			SDL_DestroySurface(cblood[i]);
 }
 
 

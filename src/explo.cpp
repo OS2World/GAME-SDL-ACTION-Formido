@@ -23,9 +23,14 @@
 */
 
 #include <stdlib.h>
-#include "SDL.h"
-#include "SDL_image.h"
-#include "SDL_mixer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl12_compat.h"
+#include <SDL3_image/SDL_image.h>
+#include "sdl3_mixer_compat.h"
 #include "explo.h"
 #include "blend.h"
 #include "init.h"
@@ -59,13 +64,13 @@ void load_explosions() {
 			SDL_Surface *tmp;
 			tmp = IMG_Load(DAT(file));
 			if(tmp == NULL)
-				error_msg("Unable to load explosion graphics!\n%s", IMG_GetError());
+				error_msg("Unable to load explosion graphics!\n%s", SDL_GetError());
 
 			gfx_explo[i][f] = SDL_DisplayFormat(tmp);
 			if(gfx_explo[i][f] == NULL)
-				error_msg("Unable to load explosion graphics!\n%s", IMG_GetError());
+				error_msg("Unable to load explosion graphics!\n%s", SDL_GetError());
 
-			SDL_FreeSurface(tmp);
+			SDL_DestroySurface(tmp);
 		}
 	}
 
@@ -78,7 +83,7 @@ void unload_explosions() {
 	for(int i=0; i<2; i++)
 		for(int f=0; f<22; f++)
 			if(gfx_explo[i][f])
-				SDL_FreeSurface(gfx_explo[i][f]);
+				SDL_DestroySurface(gfx_explo[i][f]);
 }
 
 
@@ -145,7 +150,7 @@ void clear_explosions() {
 // Draw the explosion
 void EXPLO::draw(SDL_Surface *bmp) {
 
-	if(!screen->format->palette)
+	if(!SDL_GetSurfacePalette(screen))
 		add_blit(gfx_explo[type][(int)frame], bmp, x-32,y-32);
 	else
 		add_blit8(gfx_explo[type][(int)frame], bmp, x-32,y-32);
