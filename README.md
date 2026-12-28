@@ -1,5 +1,9 @@
 # GAME-SDL-ACTION-Formido
 
+## 1.0.1r5 (SDL3)
+
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.0.1r4 (SDL3)
 
 * Shooting is now on Left Ctrl by default. Right Ctrl is the host key of VirtualBox, so it
