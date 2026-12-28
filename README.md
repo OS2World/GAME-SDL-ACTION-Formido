@@ -1,5 +1,10 @@
 # GAME-SDL-ACTION-Formido
 
+## 1.0.1r6 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 1.0.1r5 (SDL3)
 
 * **Alt+Enter** switches between full screen and window.
