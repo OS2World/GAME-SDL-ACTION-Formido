@@ -1,5 +1,10 @@
 # GAME-SDL-ACTION-Formido
 
+## 1.0.1r3 (SDL3)
+
+* Fixes the game controls: settings from the SDL 1.2 versions, including the default ones,
+  held key numbers SDL 3 does not use, so moving and shooting did nothing.
+
 ## 1.0.1r2 (SDL3)
 
 * This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the
