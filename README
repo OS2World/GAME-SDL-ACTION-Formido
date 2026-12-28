@@ -67,7 +67,7 @@ might as well go on. First of all, the default keys:
 	DOWN ARROW	Move backwards
 	LEFT ARROW	Turn left
 	RIGHT ARROW	Turn right
-	RIGHT CTRL	Shoot
+	LEFT CTRL 	Shoot
 	RIGHT SHIFT	Special
 	P		Pause the game
 	F12		Save a screenshot

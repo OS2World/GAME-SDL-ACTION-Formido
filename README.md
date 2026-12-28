@@ -1,5 +1,10 @@
 # GAME-SDL-ACTION-Formido
 
+## 1.0.1r4 (SDL3)
+
+* Shooting is now on Left Ctrl by default. Right Ctrl is the host key of VirtualBox, so it
+  never reached the game in a virtual machine. Saved settings are not changed.
+
 ## 1.0.1r3 (SDL3)
 
 * Fixes the game controls: settings from the SDL 1.2 versions, including the default ones,
